@@ -1,0 +1,5 @@
+pyautogen<0.3
+openai<2
+python-dotenv
+pandas
+jupyter

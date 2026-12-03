@@ -1,6 +1,71 @@
-# Agent for Data Analysis and Querying : Using Autogen & GPTAssistance
+<div align="center">
 
-## Design Flow: Prompt Processing with Autogen and OpenAI
+<img src="assets/logo.svg" alt="Data Analysis Agent 2 logo" width="120" />
+
+# Data Analysis Agent 2
+
+**A two-agent data analyst: an AutoGen proxy sends tasks to an OpenAI code-interpreter assistant that analyses your CSV.**
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![AutoGen](https://img.shields.io/badge/AutoGen-0.2-0078D4)
+![OpenAI](https://img.shields.io/badge/OpenAI-Assistants%20API-412991?logo=openai&logoColor=white)
+![Status](https://img.shields.io/badge/status-legacy%20API-lightgrey)
+
+[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
+
+<img src="assets/banner.svg" alt="Data Analysis Agent 2: an AutoGen UserProxyAgent sends a task to a GPTAssistantAgent with the OpenAI code interpreter, which returns results and charts." width="900">
+
+</div>
+
+> **Status: legacy.** The notebook is built on the OpenAI Assistants API, which OpenAI sunset on 26 August 2026 (see the [Assistants docs](https://developers.openai.com/api/docs/assistants)), and on model `gpt-4-1106-preview`. It cannot run against the live API as written. Porting to the Responses API is the first roadmap item.
+
+## Features
+
+- Uploads a CSV to OpenAI file storage and attaches it to a code-interpreter assistant
+- `GPTAssistantAgent` (AutoGen) wraps the assistant; a `UserProxyAgent` sends the task prompt
+- Example task prompt covers top products, order counts, average revenue per category, filtering and plots
+- Deletes the assistant at the end to clean up
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[UserProxyAgent] -- task prompt --> G[GPTAssistantAgent]
+  G --> A[OpenAI assistant + code interpreter]
+  F[CSV in OpenAI file storage] --> A
+  A -- results / charts --> U
+```
+
+## Tech stack
+
+Python 3.11, `pyautogen` 0.2.x, `openai`, `python-dotenv`, pandas, Jupyter.
+
+## Quickstart
+
+```bash
+git clone https://github.com/RijulBhardwaj/Data_Analysis_Agent_2.git
+cd Data_Analysis_Agent_2
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env     # add OPENAI_API_KEY, optionally DATA_PATH
+jupyter lab agent.ipynb
+```
+
+Dataset: the notebook expects Kaggle's "Amazon Sale Report" CSV (`Amazon_Sale_Report.csv`), which is not in the repo. The notebook cells were reordered and the hard-coded Windows path and a `llm_config` typo fixed, but the code has not been re-run against the API.
+
+## Results
+
+The committed notebook has no saved outputs, so no results are claimed.
+
+## Roadmap
+
+- Port from the Assistants API to the Responses API (code interpreter tool) and a current model
+- Add a small sample CSV and saved outputs
+- Optional Streamlit front end
+
+---
+
+## Design flow (original notes)
 
 ### 1. **Setup and Initialization**
 
