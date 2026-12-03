@@ -1,21 +1,48 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="Data Analysis Agent 2 logo" width="120" />
+<table>
+<tr>
+<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Two cartoon robots passing a note: a headset-wearing proxy and a purple code-interpreter assistant."></td>
+<td>
+<h1>Data Analysis Agent 2</h1>
+<b>A two-agent data analyst: an AutoGen proxy sends tasks</b><br>
+<b>to an OpenAI code-interpreter assistant.</b>
+</td>
+</tr>
+</table>
 
-# Data Analysis Agent 2
+<p align="center">
+<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<img src="https://img.shields.io/badge/PYTHON-3.11-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11">
+<img src="https://img.shields.io/badge/AGENTS-AUTOGEN_0.2-0078D4?style=for-the-badge&labelColor=0D1117" alt="AGENTS: AUTOGEN 0.2">
+<img src="https://img.shields.io/badge/STATUS-LEGACY_API-F59E0B?style=for-the-badge&labelColor=0D1117" alt="STATUS: LEGACY API">
+<img src="https://img.shields.io/badge/STACK-OPENAI_ASSISTANTS-412991?style=for-the-badge&labelColor=0D1117" alt="STACK: OPENAI ASSISTANTS">
+</p>
+<p align="center">
+<img src="https://img.shields.io/badge/AutoGen-0078D4?style=flat" alt="AutoGen">
+<img src="https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white" alt="OpenAI">
+<img src="https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white" alt="pandas">
+<img src="https://img.shields.io/badge/Jupyter-F37626?style=flat&logo=jupyter&logoColor=white" alt="Jupyter">
+<img src="https://img.shields.io/badge/python--dotenv-475569?style=flat" alt="python-dotenv">
+</p>
+<!-- LIVE_DEMO -->
 
-**A two-agent data analyst: an AutoGen proxy sends tasks to an OpenAI code-interpreter assistant that analyses your CSV.**
+<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=jupyter+lab+agent.ipynb" alt="Animated terminal line typing: jupyter lab agent.ipynb">
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![AutoGen](https://img.shields.io/badge/AutoGen-0.2-0078D4)
-![OpenAI](https://img.shields.io/badge/OpenAI-Assistants%20API-412991?logo=openai&logoColor=white)
-![Status](https://img.shields.io/badge/status-legacy%20API-lightgrey)
+<img src="assets/story.svg" width="100%" alt="Comic strip: two robot agents are needed for chat plus code execution, an AutoGen proxy and OpenAI code-interpreter assistant are wired together, and the project is now legacy because the Assistants API was sunset on 26 August 2026.">
 
 [Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
 
 <img src="assets/banner.svg" alt="Data Analysis Agent 2: an AutoGen UserProxyAgent sends a task to a GPTAssistantAgent with the OpenAI code interpreter, which returns results and charts." width="900">
 
 </div>
+
+## 📰 News
+
+- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
+- **2026-12-03**: README polish, logo and notebook fixes (PR #1).
+- **2024-09-14**: Repository created; notebook uploaded.
+
 
 > **Status: legacy.** The notebook is built on the OpenAI Assistants API, which OpenAI sunset on 26 August 2026 (see the [Assistants docs](https://developers.openai.com/api/docs/assistants)), and on model `gpt-4-1106-preview`. It cannot run against the live API as written. Porting to the Responses API is the first roadmap item.
 
