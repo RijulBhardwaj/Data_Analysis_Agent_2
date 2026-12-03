@@ -43,7 +43,7 @@ Python 3.11, `pyautogen` 0.2.x, `openai`, `python-dotenv`, pandas, Jupyter.
 ```bash
 git clone https://github.com/RijulBhardwaj/Data_Analysis_Agent_2.git
 cd Data_Analysis_Agent_2
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scriptsctivate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env     # add OPENAI_API_KEY, optionally DATA_PATH
 jupyter lab agent.ipynb
