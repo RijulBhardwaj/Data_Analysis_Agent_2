@@ -1,98 +1,69 @@
-<div align="center">
+# Auto Analyst Report
 
-<table>
-<tr>
-<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Two cartoon robots passing a note: a headset-wearing proxy and a purple code-interpreter assistant."></td>
-<td>
-<h1>Data Analysis Agent 2</h1>
-<b>A two-agent data analyst: an AutoGen proxy sends tasks</b><br>
-<b>to an OpenAI code-interpreter assistant.</b>
-</td>
-</tr>
-</table>
+Upload a CSV or XLSX and get a complete, shareable analysis report in one click: overview, data quality, distributions, relationships, an optional target-column mode with a baseline model, rule-based findings, and an optional LLM-written executive summary. Export as a self-contained HTML file (charts embedded) or Markdown.
 
-<p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.11-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11">
-<img src="https://img.shields.io/badge/AGENTS-AUTOGEN_0.2-0078D4?style=for-the-badge&labelColor=0D1117" alt="AGENTS: AUTOGEN 0.2">
-<img src="https://img.shields.io/badge/STATUS-LEGACY_API-F59E0B?style=for-the-badge&labelColor=0D1117" alt="STATUS: LEGACY API">
-<img src="https://img.shields.io/badge/STACK-OPENAI_ASSISTANTS-412991?style=for-the-badge&labelColor=0D1117" alt="STACK: OPENAI ASSISTANTS">
-</p>
-<p align="center">
-<img src="https://img.shields.io/badge/AutoGen-0078D4?style=flat" alt="AutoGen">
-<img src="https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white" alt="OpenAI">
-<img src="https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white" alt="pandas">
-<img src="https://img.shields.io/badge/Jupyter-F37626?style=flat&logo=jupyter&logoColor=white" alt="Jupyter">
-<img src="https://img.shields.io/badge/python--dotenv-475569?style=flat" alt="python-dotenv">
-</p>
-<!-- LIVE_DEMO -->
+## Who it is for
 
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=jupyter+lab+agent.ipynb" alt="Animated terminal line typing: jupyter lab agent.ipynb">
-
-<img src="assets/story.svg" width="100%" alt="Comic strip: two robot agents are needed for chat plus code execution, an AutoGen proxy and OpenAI code-interpreter assistant are wired together, and the project is now legacy because the Assistants API was sunset on 26 August 2026.">
-
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
-
-<img src="assets/banner.svg" alt="Data Analysis Agent 2: an AutoGen UserProxyAgent sends a task to a GPTAssistantAgent with the OpenAI code interpreter, which returns results and charts." width="900">
-
-</div>
-
-## 📰 News
-
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: README polish, logo and notebook fixes (PR #1).
-- **2024-09-14**: Repository created; notebook uploaded.
-
-
-> **Status: legacy.** The notebook is built on the OpenAI Assistants API, which OpenAI sunset on 26 August 2026 (see the [Assistants docs](https://developers.openai.com/api/docs/assistants)), and on model `gpt-4-1106-preview`. It cannot run against the live API as written. Porting to the Responses API is the first roadmap item.
+Analysts, students and founders who receive an unfamiliar table and want a trustworthy first look (what is in it, what is wrong with it, what drives the outcome I care about) without writing code, and want something they can hand to someone else.
 
 ## Features
 
-- Uploads a CSV to OpenAI file storage and attaches it to a code-interpreter assistant
-- `GPTAssistantAgent` (AutoGen) wraps the assistant; a `UserProxyAgent` sends the task prompt
-- Example task prompt covers top products, order counts, average revenue per category, filtering and plots
-- Deletes the assistant at the end to clean up
+- **Fully computed without an API key**: every number, chart and finding comes from pandas / SciPy / scikit-learn.
+- **Overview**: rows, columns, inferred types (numeric, boolean, datetime, categorical, text), memory, missing cells, duplicates. String columns that are really dates or numbers are detected and converted.
+- **Data quality**: missing values per column, duplicate rows, IQR outliers (beyond Q1 - 1.5 IQR / Q3 + 1.5 IQR), constant columns, high-cardinality columns, likely ID columns, likely date columns.
+- **Distributions**: histograms for numeric columns and top-value bars for categorical ones, plus summary tables.
+- **Relationships**: Pearson correlation matrix, and a ranked list of pairwise relationships across all column types using Spearman |rho| (numeric-numeric), bias-corrected Cramer's V (categorical-categorical) and the correlation ratio eta (categorical-numeric). ID, constant, text, date and high-cardinality columns are excluded.
+- **Target mode**: pick a target column to get mutual information per feature, permutation importance on a 25% holdout, and a quick HistGradientBoosting baseline scored by 5-fold cross-validation next to a trivial baseline (majority class / mean). Classification vs regression is chosen automatically.
+- **Findings**: bullets generated by fixed rules from the statistics (missingness, duplicates, outliers, skew, collinearity, imbalance, whether the baseline beats a trivial one).
+- **AI summary (optional)**: paste an Anthropic (default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`) or OpenAI key in the sidebar (or set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in `st.secrets`). The model receives only a compact statistics JSON (aggregates, column names, top-3 category labels with percentages, the findings text); never raw rows. The exact prompt input is shown in the app before and after the call. Without a key this tab explains how to enable it.
+- **Export**: self-contained HTML (PNG charts embedded as data URIs, no external requests) and Markdown (tables, no charts). The AI summary is included only if you generated it.
+- **Bundled sample**: `sample_data/synthetic_customers.csv`, 1,515 rows, **synthetic** (generated by `scripts/make_sample.py` with a fixed seed; no real customers). It contains injected missing values, 15 duplicate rows, outliers, an ID column, a date column and a constant column so every report section has something to show.
 
-## Architecture
+## How it works
 
-```mermaid
-flowchart LR
-  U[UserProxyAgent] -- task prompt --> G[GPTAssistantAgent]
-  G --> A[OpenAI assistant + code interpreter]
-  F[CSV in OpenAI file storage] --> A
-  A -- results / charts --> U
+```
+upload -> autoreport.loading -> autoreport.profile.build_stats  -> stats (JSON-serializable dict)
+                                  |- target.analyze_target (optional)
+                                  |- findings.make_findings (rules)
+stats + df -> autoreport.charts (matplotlib PNGs) -> autoreport.export (HTML / Markdown)
+stats -> autoreport.llm.build_prompt -> provider API (optional) -> summary text
 ```
 
-## Tech stack
+`streamlit_app.py` is a thin UI over the `autoreport` package.
 
-Python 3.11, `pyautogen` 0.2.x, `openai`, `python-dotenv`, pandas, Jupyter.
+## Measured numbers and their source
 
-## Quickstart
+Nothing here is a benchmark of the tool. On the bundled synthetic sample with target `churned` (measured by this app, 5-fold CV on all 1,515 rows): HistGradientBoostingClassifier balanced accuracy about 0.58 vs 0.50 for the trivial baseline; plain accuracy about 0.745 is slightly below the 0.762 majority-class rate, so the app's findings call the signal weak. That reflects the synthetic data's noise, not real-world performance. Numbers for your own data are always labelled with what they were measured on in the report.
+
+## Limitations
+
+- The baseline is a quick untuned model for orientation, not a production model; CV is not time-aware (do not trust it on time-series targets) and leakage columns are not detected automatically.
+- Relationship measures differ by column type and are not directly comparable; they detect association, not causation.
+- Relationships and models use up to 20,000 sampled rows and 30 columns; files over 200,000 rows are sampled on load.
+- Date detection requires numeric formats like `2024-01-31` or `31/01/2024`.
+- The LLM only restates the statistics; it can still misread them. Check numbers against the tables.
+- Excel: only the first sheet is read.
+
+## Run locally
 
 ```bash
-git clone https://github.com/RijulBhardwaj/Data_Analysis_Agent_2.git
-cd Data_Analysis_Agent_2
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env     # add OPENAI_API_KEY, optionally DATA_PATH
-jupyter lab agent.ipynb
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+streamlit run streamlit_app.py
+pytest
 ```
 
-Dataset: the notebook expects Kaggle's "Amazon Sale Report" CSV (`Amazon_Sale_Report.csv`), which is not in the repo. The notebook cells were reordered and the hard-coded Windows path and a `llm_config` typo fixed, but the code has not been re-run against the API.
+Python 3.13. CPU only. Model fitting is limited to one thread (`threadpoolctl`) because OpenMP oversubscription made scikit-learn extremely slow on small shared containers.
 
-## Results
+## Deploy
 
-The committed notebook has no saved outputs, so no results are claimed.
+Push to GitHub, then on [share.streamlit.io](https://share.streamlit.io) create an app with main file `streamlit_app.py`. Optionally add `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` under app secrets; otherwise users paste their own key in the sidebar.
 
-## Roadmap
+## v1: the data-analysis agent notebook
 
-- Port from the Assistants API to the Responses API (code interpreter tool) and a current model
-- Add a small sample CSV and saved outputs
-- Optional Streamlit front end
+The original project is kept in [`notebooks/agent.ipynb`](notebooks/agent.ipynb): an AutoGen `UserProxyAgent` sends a task prompt to a `GPTAssistantAgent` backed by an OpenAI code-interpreter assistant, which analyses a CSV (Kaggle "Amazon Sale Report") uploaded to OpenAI file storage. It is **legacy**: it needs `pyautogen<0.3`, `openai<2` and an `OPENAI_API_KEY`, and the OpenAI Assistants API it uses was sunset on 26 August 2026, so it cannot run against the live API as written. It is not part of the app and not covered by tests. Its dependencies are not in `requirements.txt`. Auto Analyst Report replaces the "ask an agent to write code" approach with deterministic computation and uses an LLM only to narrate verified statistics.
 
----
-
-## Design flow (original notes)
+## v1 design flow (original notes)
 
 ### 1. **Setup and Initialization**
 
