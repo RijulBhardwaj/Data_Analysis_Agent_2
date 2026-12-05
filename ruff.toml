@@ -1,0 +1,6 @@
+line-length = 110
+target-version = "py313"
+extend-exclude = ["notebooks"]
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # v1 code has dense long lines; formatter-style wrapping not enforced

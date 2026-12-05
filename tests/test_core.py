@@ -8,7 +8,7 @@ from autoreport import llm
 from autoreport.charts import make_charts
 from autoreport.export import md_to_html, to_html, to_markdown
 from autoreport.loading import LoadError, load_bytes, load_sample
-from autoreport.profile import build_stats, cramers_v, correlation_ratio, prepare
+from autoreport.profile import build_stats, correlation_ratio, cramers_v, prepare
 
 
 @pytest.fixture(scope="module")

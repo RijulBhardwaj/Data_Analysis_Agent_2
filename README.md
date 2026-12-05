@@ -6,7 +6,16 @@ Upload a CSV or XLSX and get a complete, shareable analysis report in one click:
 
 Analysts, students and founders who receive an unfamiliar table and want a trustworthy first look (what is in it, what is wrong with it, what drives the outcome I care about) without writing code, and want something they can hand to someone else.
 
+## Business value
+
+Monthly extracts, vendor files and exports change silently. This tool answers in one click: what is in the file, what is wrong with it, did it drift from last month (PSI/KS/chi-square), and what rules should future files satisfy (exportable as pandera or Great Expectations). It replaces an hour of ad-hoc pandas with a shareable report.
+
 ## Features
+
+- **Drift / comparison mode (new)**: upload a reference and a current file; per-column PSI (10 reference-quantile bins, or categories), Kolmogorov-Smirnov for numeric and chi-square for categorical columns, new/missing columns, new categories and missing-rate changes, summarised as findings. PSI < 0.1 stable, 0.1-0.25 moderate, >= 0.25 large (common rule of thumb); p < 0.01 with PSI >= 0.05 is flagged as moderate.
+- **Quality rules export (new)**: rules inferred from the dataset (type, nullability, numeric range, allowed values for <= 20 categories, uniqueness for integer/text columns), downloadable as a pandera schema or a Great Expectations suite JSON, plus a checker that validates another file against them. Inferred rules describe one file; review before enforcing.
+- **Large files (improved)**: CSVs are read in 100k-row chunks and uniformly sampled to ~200k rows, with the true row count reported and a finding stating the report is on a sample.
+- **Editable model field (new)**: pick a suggested model or type any ID; a 404 shows a clear "not available to your key" message. OpenAI defaults updated to `gpt-6.2-astra` / `gpt-6-luna` (inferred from OpenAI's model docs; verify with your key).
 
 - **Fully computed without an API key**: every number, chart and finding comes from pandas / SciPy / scikit-learn.
 - **Overview**: rows, columns, inferred types (numeric, boolean, datetime, categorical, text), memory, missing cells, duplicates. String columns that are really dates or numbers are detected and converted.
@@ -33,13 +42,16 @@ stats -> autoreport.llm.build_prompt -> provider API (optional) -> summary text
 
 ## Measured numbers and their source
 
+v2 before -> after: tests 12 -> 28; features: no drift mode, no rules export, hard 200k load cap that read the whole CSV with the slow python parser -> chunked sampling, drift and rules. The drift test suite uses synthetic normal/categorical shifts (shifted columns reach PSI >= 0.25, unshifted stay < 0.1); no real-world accuracy claim.
+
 Nothing here is a benchmark of the tool. On the bundled synthetic sample with target `churned` (measured by this app, 5-fold CV on all 1,515 rows): HistGradientBoostingClassifier balanced accuracy about 0.58 vs 0.50 for the trivial baseline; plain accuracy about 0.745 is slightly below the 0.762 majority-class rate, so the app's findings call the signal weak. That reflects the synthetic data's noise, not real-world performance. Numbers for your own data are always labelled with what they were measured on in the report.
 
 ## Limitations
 
 - The baseline is a quick untuned model for orientation, not a production model; CV is not time-aware (do not trust it on time-series targets) and leakage columns are not detected automatically.
 - Relationship measures differ by column type and are not directly comparable; they detect association, not causation.
-- Relationships and models use up to 20,000 sampled rows and 30 columns; files over 200,000 rows are sampled on load.
+- Drift tests compare column names exactly; date and text columns are skipped. PSI thresholds are rules of thumb, not guarantees.
+- Relationships and models use up to 20,000 sampled rows and 30 columns; files over 200,000 rows are sampled on load (CSV chunked; XLSX is read fully before sampling, so very large Excel files can exhaust memory).
 - Date detection requires numeric formats like `2024-01-31` or `31/01/2024`.
 - The LLM only restates the statistics; it can still misread them. Check numbers against the tables.
 - Excel: only the first sheet is read.
@@ -57,7 +69,7 @@ Python 3.13. CPU only. Model fitting is limited to one thread (`threadpoolctl`) 
 
 ## Deploy
 
-Push to GitHub, then on [share.streamlit.io](https://share.streamlit.io) create an app with main file `streamlit_app.py`. Optionally add `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` under app secrets; otherwise users paste their own key in the sidebar.
+Push to GitHub, then on [share.streamlit.io](https://share.streamlit.io) create an app with main file `streamlit_app.py`. Branch `ccr-89469e25-qxfhkm`, Python 3.13. Upload limit is 200 MB (`.streamlit/config.toml`). Optionally add `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` under app secrets; otherwise users paste their own key in the sidebar.
 
 ## v1: the data-analysis agent notebook
 

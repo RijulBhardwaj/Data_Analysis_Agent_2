@@ -53,7 +53,7 @@ def make_charts(df: pd.DataFrame, stats: dict) -> list[dict]:
         ncol = min(3, k)
         nrow = int(np.ceil(k / ncol))
         fig, axes = plt.subplots(nrow, ncol, figsize=(3.4 * ncol, 2.5 * nrow), squeeze=False)
-        for ax, c in zip(axes.ravel(), nums):
+        for ax, c in zip(axes.ravel(), nums, strict=False):
             v = d[c["name"]].dropna().astype(float)
             ax.hist(v, bins=min(30, max(5, int(np.sqrt(len(v))))), color=BLUE)
             ax.set_title(c["name"], fontsize=9, loc="left")
@@ -72,7 +72,7 @@ def make_charts(df: pd.DataFrame, stats: dict) -> list[dict]:
         ncol = min(2, k)
         nrow = int(np.ceil(k / ncol))
         fig, axes = plt.subplots(nrow, ncol, figsize=(5 * ncol, 2.3 * nrow), squeeze=False)
-        for ax, c in zip(axes.ravel(), cats):
+        for ax, c in zip(axes.ravel(), cats, strict=False):
             tv = c["top_values"][:6]
             ax.barh([t["value"][:22] for t in tv][::-1], [t["pct"] for t in tv][::-1], color=BLUE)
             ax.set_title(f"{c['name']} (% of rows, top {len(tv)})", fontsize=9, loc="left")

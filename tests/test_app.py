@@ -21,7 +21,7 @@ def test_generate_report_and_tabs():
     at = _run()
     at.button[0].click().run()
     assert not at.exception
-    assert len(at.tabs) == 8
+    assert len(at.tabs) == 9
     assert any("churned" in f.value for f in at.markdown)  # target findings rendered
 
 
@@ -49,3 +49,18 @@ def test_target_none_general_report():
     at.button[0].click().run()
     assert not at.exception
     assert any("Pick a target" in i.value for i in at.info)
+
+
+def test_rules_tab_and_model_field_editable():
+    at = _run()
+    at.button[0].click().run()
+    assert not at.exception
+    model_box = [t for t in at.text_input if t.label == "Model"][0]
+    model_box.set_value("my-custom-model").run()
+    assert [t for t in at.text_input if t.label == "Model"][0].value == "my-custom-model"
+
+
+def test_drift_section_present_and_disabled_without_files():
+    at = _run()
+    run = [b for b in at.button if b.label == "Run drift report"][0]
+    assert run.disabled

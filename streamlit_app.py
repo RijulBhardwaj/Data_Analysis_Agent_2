@@ -4,7 +4,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from autoreport import llm
+from autoreport import drift, llm, rules
 from autoreport.charts import make_charts
 from autoreport.export import to_html, to_markdown
 from autoreport.loading import LoadError, load_bytes, load_sample
@@ -28,7 +28,9 @@ with st.sidebar:
         except Exception:  # noqa: BLE001 - no secrets file
             key = ""
     models = llm.PROVIDERS[provider]
-    model = st.selectbox("Model", [models["default"], models["cheap"]])
+    suggested = st.selectbox("Suggested models", [models["default"], models["cheap"]])
+    model = (st.text_input("Model", value=suggested, key=f"model_{provider}_{suggested}",
+                           help="Type any model ID your key can use.") or suggested).strip()
     st.caption("Without a key the report is still fully computed. With one, the model sees only the "
                "statistics JSON shown in the AI tab, never raw rows.")
 
@@ -46,8 +48,11 @@ else:
             st.error(str(e))
 
 if df is not None:
-    st.write(f"**{name}**: {len(df):,} rows x {df.shape[1]} columns")
-    st.dataframe(df.head(10), use_container_width=True)
+    total = df.attrs.get("total_rows", len(df))
+    st.write(f"**{name}**: {total:,} rows x {df.shape[1]} columns")
+    if total > len(df):
+        st.info(f"Large file: the report uses a uniform random sample of {len(df):,} of {total:,} rows.")
+    st.dataframe(df.head(10), width="stretch")
     options = ["(none: general report)"] + list(df.columns)
     default = options.index("churned") if "SYNTHETIC" in name and "churned" in options else 0
     target_sel = st.selectbox("Target column (optional): get top drivers and a baseline model", options, index=default)
@@ -57,6 +62,7 @@ if df is not None:
         with st.spinner("Computing statistics, charts and baseline model..."):
             try:
                 stats = build_stats(df, target, name)
+                ss["df"] = df
                 ss["report"] = {"stats": stats, "charts": make_charts(df, stats), "name": name, "ai": None}
             except Exception as e:  # noqa: BLE001
                 ss.pop("report", None)
@@ -71,7 +77,7 @@ if rep:
         for c in ch(sec):
             st.image(c["png"], caption=c["title"])
 
-    tabs = st.tabs(["Findings", "Overview", "Data quality", "Distributions", "Relationships", "Target", "AI summary", "Export"])
+    tabs = st.tabs(["Findings", "Overview", "Data quality", "Distributions", "Relationships", "Target", "AI summary", "Export", "Quality rules"])
     ov, q = stats["overview"], stats["quality"]
     with tabs[0]:
         icon = {"high": "🔴", "medium": "🟠", "info": "🔵"}
@@ -84,13 +90,13 @@ if rep:
         b.metric("Columns", ov["columns"])
         c.metric("Missing cells", f"{ov['missing_pct']}%")
         d.metric("Duplicate rows", f"{ov['duplicate_rows']:,}")
-        st.dataframe(pd.DataFrame([{k: v for k, v in col.items() if k in ("name", "kind", "dtype", "missing_pct", "unique", "constant", "likely_id", "high_cardinality")} for col in stats["columns"]]), use_container_width=True)
+        st.dataframe(pd.DataFrame([{k: v for k, v in col.items() if k in ("name", "kind", "dtype", "missing_pct", "unique", "constant", "likely_id", "high_cardinality")} for col in stats["columns"]]), width="stretch")
     with tabs[2]:
         st.subheader("Missing values")
-        st.dataframe(pd.DataFrame(q["missing_columns"]), use_container_width=True) if q["missing_columns"] else st.write("No missing values.")
+        st.dataframe(pd.DataFrame(q["missing_columns"]), width="stretch") if q["missing_columns"] else st.write("No missing values.")
         show("quality")
         st.subheader("Outliers (IQR rule: beyond Q1-1.5*IQR / Q3+1.5*IQR)")
-        st.dataframe(pd.DataFrame(q["outlier_columns"]), use_container_width=True) if q["outlier_columns"] else st.write("No IQR outliers.")
+        st.dataframe(pd.DataFrame(q["outlier_columns"]), width="stretch") if q["outlier_columns"] else st.write("No IQR outliers.")
         st.write(f"Constant columns: {q['constant_columns'] or 'none'}")
         st.write(f"High-cardinality columns: {q['high_cardinality_columns'] or 'none'}")
         st.write(f"Likely ID columns: {q['likely_id_columns'] or 'none'}")
@@ -98,11 +104,11 @@ if rep:
     with tabs[3]:
         num = [c for c in stats["columns"] if c["kind"] == "numeric" and "mean" in c]
         if num:
-            st.dataframe(pd.DataFrame(num)[["name", "mean", "std", "min", "median", "max", "skew"]], use_container_width=True)
+            st.dataframe(pd.DataFrame(num)[["name", "mean", "std", "min", "median", "max", "skew"]], width="stretch")
         show("distributions")
     with tabs[4]:
         show("relationships")
-        st.dataframe(pd.DataFrame(stats["top_relationships"]), use_container_width=True)
+        st.dataframe(pd.DataFrame(stats["top_relationships"]), width="stretch")
         for n in stats["notes"]:
             st.caption(n)
     with tabs[5]:
@@ -127,6 +133,8 @@ if rep:
             try:
                 with st.spinner("Asking the model..."):
                     rep["ai"] = {"text": llm.summarize(stats, provider, key, model), "label": f"{provider} {model}."}
+            except llm.LLMError as e:
+                st.error(str(e))
             except Exception as e:  # noqa: BLE001
                 st.error(f"LLM call failed: {type(e).__name__}: {e}")
         if rep.get("ai"):
@@ -141,3 +149,41 @@ if rep:
         st.download_button("Download Markdown report", to_markdown(stats, ai.get("text"), ai.get("label", "")),
                            file_name="analysis_report.md", mime="text/markdown")
         st.caption("The exports include the AI summary only if you generated it in the AI summary tab.")
+    with tabs[8]:
+        st.caption("Rules inferred from this dataset (types, nullability, ranges, allowed values, uniqueness). "
+                   "They describe THIS file; review before enforcing them on future data.")
+        rl = rules.infer_rules(ss["df"])
+        st.dataframe(pd.DataFrame(rl), width="stretch")
+        st.download_button("Download pandera schema (.py)", rules.to_pandera(rl), file_name="schema_pandera.py")
+        st.download_button("Download Great Expectations suite (.json)", rules.to_great_expectations(rl),
+                           file_name="expectations_suite.json", mime="application/json")
+        chk = st.file_uploader("Check another file against these rules", type=["csv", "xlsx"], key="rules_chk")
+        if chk is not None:
+            try:
+                viol = rules.validate(load_bytes(chk.getvalue(), chk.name), rl)
+                st.dataframe(pd.DataFrame(viol), width="stretch") if viol else st.success("No violations.")
+            except LoadError as e:
+                st.error(str(e))
+
+# ---- drift / comparison mode
+st.divider()
+st.header("Compare two files (drift report)")
+st.caption("Upload a reference file (e.g. last month) and a current file (this month). Columns are matched by name; "
+           "PSI, Kolmogorov-Smirnov (numeric) and chi-square (categorical) per column.")
+d1, d2 = st.columns(2)
+fa, fb = d1.file_uploader("Reference file", type=["csv", "xlsx"], key="drift_a"), d2.file_uploader("Current file", type=["csv", "xlsx"], key="drift_b")
+if st.button("Run drift report", disabled=not (fa and fb)):
+    try:
+        ss["drift"] = drift.compare(load_bytes(fa.getvalue(), fa.name), load_bytes(fb.getvalue(), fb.name), fa.name, fb.name)
+    except (LoadError, ValueError) as e:
+        ss.pop("drift", None)
+        st.error(str(e))
+if ss.get("drift"):
+    dr = ss["drift"]
+    icon = {"high": "🔴", "medium": "🟠", "info": "🔵"}
+    for f in dr["findings"]:
+        st.markdown(f"{icon[f['severity']]} {f['text']}")
+    cols = ["column", "kind", "level", "psi", "test", "statistic", "p_value", "missing_ref_pct", "missing_cur_pct"]
+    st.dataframe(pd.DataFrame(dr["columns"]).reindex(columns=cols), width="stretch")
+    st.caption("PSI < 0.1 stable, 0.1-0.25 moderate, >= 0.25 large (common rule of thumb). Large samples make tiny shifts "
+               "statistically significant, so read PSI alongside p-values.")

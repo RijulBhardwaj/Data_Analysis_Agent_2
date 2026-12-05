@@ -187,10 +187,11 @@ def _relationships(df: pd.DataFrame, kinds: dict[str, str], cols: list[str]) -> 
 # ----------------------------------------------------------------- main
 def build_stats(df: pd.DataFrame, target: str | None = None, name: str = "dataset") -> dict:
     """Return a JSON-serializable dict of every statistic in the report."""
+    source_rows = int(df.attrs.get("total_rows", len(df)))
     df, kinds = prepare(df)
     n, m = df.shape
     cols = [_column_profile(c, df[c], kinds[c]) for c in df.columns]
-    by = {c["name"]: c for c in cols}
+    {c["name"]: c for c in cols}
     dup = int(df.duplicated().sum())
     total_cells = n * m
     miss_cells = int(df.isna().sum().sum())
@@ -200,6 +201,7 @@ def build_stats(df: pd.DataFrame, target: str | None = None, name: str = "datase
         "kind_counts": {k: sum(1 for v in kinds.values() if v == k) for k in sorted(set(kinds.values()))},
         "missing_cells": miss_cells, "missing_pct": round(100 * miss_cells / total_cells, 2) if total_cells else 0.0,
         "duplicate_rows": dup, "duplicate_pct": round(100 * dup / n, 2) if n else 0.0,
+        "source_rows": max(source_rows, n),
     }
     quality = {
         "missing_columns": [{"name": c["name"], "missing": c["missing"], "pct": c["missing_pct"]} for c in sorted(cols, key=lambda c: -c["missing_pct"]) if c["missing"]],

@@ -12,6 +12,9 @@ def make_findings(stats: dict) -> list[dict]:
 
     add("info", f"The dataset has {ov['rows']:,} rows and {ov['columns']} columns "
                 f"({', '.join(f'{v} {k}' for k, v in ov['kind_counts'].items())}).")
+    if ov.get("source_rows", ov["rows"]) > ov["rows"]:
+        add("medium", f"The file has {ov['source_rows']:,} rows; this report is computed on a uniform random sample of "
+                      f"{ov['rows']:,} rows (counts such as duplicates and outliers refer to the sample).")
     if ov["rows"] < 100:
         add("medium", f"Only {ov['rows']} rows: statistics and any model below will be unstable.")
     if ov["missing_pct"] > 0:

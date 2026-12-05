@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from threadpoolctl import threadpool_limits
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.feature_selection import mutual_info_classif, mutual_info_regression
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import KFold, StratifiedKFold, cross_val_score, train_test_split
+from threadpoolctl import threadpool_limits
 
 MAX_ROWS = 20_000
 MAX_LEVELS = 30
@@ -67,14 +67,14 @@ def _analyze_target(df: pd.DataFrame, kinds: dict[str, str], target: str, candid
 
     # Mutual information (median-imputed numerics; categoricals marked discrete)
     Xi = X.copy()
-    for c, is_cat in zip(feats, cat_mask):
+    for c, is_cat in zip(feats, cat_mask, strict=False):
         Xi[c] = Xi[c].fillna(-1 if is_cat else Xi[c].median())
         if Xi[c].isna().all():
             Xi[c] = 0.0
     mi_fn = mutual_info_classif if classification else mutual_info_regression
     mi = mi_fn(Xi.values, y.values, discrete_features=np.array(cat_mask), random_state=seed)
     out["mutual_information"] = sorted(
-        ({"feature": c, "mi": float(v)} for c, v in zip(feats, mi)), key=lambda r: -r["mi"])
+        ({"feature": c, "mi": float(v)} for c, v in zip(feats, mi, strict=False)), key=lambda r: -r["mi"])
 
     # Baseline model: gradient boosting vs. dummy, 5-fold CV
     if classification:
@@ -104,7 +104,7 @@ def _analyze_target(df: pd.DataFrame, kinds: dict[str, str], target: str, candid
     model.fit(Xtr, ytr)
     pi = permutation_importance(model, Xte, yte, n_repeats=5, random_state=seed, scoring=metric)
     out["permutation_importance"] = sorted(
-        ({"feature": c, "importance": float(v), "std": float(s)} for c, v, s in zip(feats, pi.importances_mean, pi.importances_std)),
+        ({"feature": c, "importance": float(v), "std": float(s)} for c, v, s in zip(feats, pi.importances_mean, pi.importances_std, strict=False)),
         key=lambda r: -r["importance"])
     out["permutation_scored_on"] = f"25% holdout ({len(Xte):,} rows), {label} drop when a feature is shuffled"
     return out
