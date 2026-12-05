@@ -42,7 +42,7 @@ stats -> autoreport.llm.build_prompt -> provider API (optional) -> summary text
 
 ## Measured numbers and their source
 
-v2 before -> after: tests 12 -> 28; features: no drift mode, no rules export, hard 200k load cap that read the whole CSV with the slow python parser -> chunked sampling, drift and rules. The drift test suite uses synthetic normal/categorical shifts (shifted columns reach PSI >= 0.25, unshifted stay < 0.1); no real-world accuracy claim.
+v2 before -> after: tests 18 -> 28; features: no drift mode, no rules export, hard 200k load cap that read the whole CSV with the slow python parser -> chunked sampling, drift and rules. The drift test suite uses synthetic normal/categorical shifts (shifted columns reach PSI >= 0.25, unshifted stay < 0.1); no real-world accuracy claim.
 
 Nothing here is a benchmark of the tool. On the bundled synthetic sample with target `churned` (measured by this app, 5-fold CV on all 1,515 rows): HistGradientBoostingClassifier balanced accuracy about 0.58 vs 0.50 for the trivial baseline; plain accuracy about 0.745 is slightly below the 0.762 majority-class rate, so the app's findings call the signal weak. That reflects the synthetic data's noise, not real-world performance. Numbers for your own data are always labelled with what they were measured on in the report.
 
