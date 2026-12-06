@@ -1,6 +1,25 @@
 # Auto Analyst Report
 
+[![ci](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
 Upload a CSV or XLSX and get a complete, shareable analysis report in one click: overview, data quality, distributions, relationships, an optional target-column mode with a baseline model, rule-based findings, and an optional LLM-written executive summary. Export as a self-contained HTML file (charts embedded) or Markdown.
+
+### Screenshots
+
+<img src="docs/screenshots/report.png" width="49%" alt="One-click report: findings">
+<img src="docs/screenshots/quality.png" width="49%" alt="Data quality">
+<img src="docs/screenshots/relationships.png" width="49%" alt="Relationships">
+
+## Quick start
+
+```bash
+pip install -r requirements-dev.txt
+streamlit run streamlit_app.py
+python -m pytest -q
+```
+
+Python 3.13. Or deploy it in one tap with the button above.
 
 ## Who it is for
 
@@ -67,9 +86,6 @@ pytest
 
 Python 3.13. CPU only. Model fitting is limited to one thread (`threadpoolctl`) because OpenMP oversubscription made scikit-learn extremely slow on small shared containers.
 
-## Deploy
-
-Push to GitHub, then on [share.streamlit.io](https://share.streamlit.io) create an app with main file `streamlit_app.py`. Branch `ccr-89469e25-qxfhkm`, Python 3.13. Upload limit is 200 MB (`.streamlit/config.toml`). Optionally add `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` under app secrets; otherwise users paste their own key in the sidebar.
 
 ## v1: the data-analysis agent notebook
 
@@ -168,3 +184,13 @@ Here’s a more specific example to illustrate the process:
    - The results are returned to the `UserProxyAgent` and presented to the user.
 
 This design flow ensures that tasks are processed securely and efficiently, leveraging both Autogen’s framework and OpenAI’s powerful language models for data analysis and interpretation.
+
+## Deploy
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+share.streamlit.io: repository `RijulBhardwaj/data_analysis_agent_2`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Secrets: optional: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (or paste a key in the sidebar); the app works without any key.
+
+## Tests
+
+`python -m pytest -q` and `ruff check .`: 27 passed, 1 skipped (loading, profiling, findings, drift, rules, export, LLM prompt with mocked calls, AppTest smoke tests).
