@@ -1,5 +1,7 @@
 # Auto Analyst Report
 
+**Live app:** [https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/](https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/)
+
 [![ci](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml)
 [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
