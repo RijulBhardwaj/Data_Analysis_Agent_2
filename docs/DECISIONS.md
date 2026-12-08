@@ -7,6 +7,7 @@
 - Persona: an analyst or data owner who receives a new monthly extract and must answer "is this file fine, did it change, and what rules should it satisfy?" without writing code.
 
 ## Elephant / goldfish table
+
 | Item | Elephant (repo constraints) | Goldfish (10-second value) | Verdict |
 |---|---|---|---|
 | One-click report, findings, target drivers | Works, tested; pure pandas/sklearn | Immediately clear | KEEP |
