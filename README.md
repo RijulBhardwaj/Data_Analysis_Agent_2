@@ -1,187 +1,100 @@
-<div align="center">
+# Auto Analyst Report
 
-<table>
-<tr>
-<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Two cartoon robots passing a note: a headset-wearing proxy and a purple code-interpreter assistant."></td>
-<td>
-<h1>Data Analysis Agent 2</h1>
-<b>A two-agent data analyst: an AutoGen proxy sends tasks</b><br>
-<b>to an OpenAI code-interpreter assistant.</b>
-</td>
-</tr>
-</table>
+**Live app:** [https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/](https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/)
 
-<p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.11-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11">
-<img src="https://img.shields.io/badge/AGENTS-AUTOGEN_0.2-0078D4?style=for-the-badge&labelColor=0D1117" alt="AGENTS: AUTOGEN 0.2">
-<img src="https://img.shields.io/badge/STATUS-LEGACY_API-F59E0B?style=for-the-badge&labelColor=0D1117" alt="STATUS: LEGACY API">
-<img src="https://img.shields.io/badge/STACK-OPENAI_ASSISTANTS-412991?style=for-the-badge&labelColor=0D1117" alt="STACK: OPENAI ASSISTANTS">
-</p>
-<p align="center">
-<img src="https://img.shields.io/badge/AutoGen-0078D4?style=flat" alt="AutoGen">
-<img src="https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white" alt="OpenAI">
-<img src="https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white" alt="pandas">
-<img src="https://img.shields.io/badge/Jupyter-F37626?style=flat&logo=jupyter&logoColor=white" alt="Jupyter">
-<img src="https://img.shields.io/badge/python--dotenv-475569?style=flat" alt="python-dotenv">
-</p>
-<!-- LIVE_DEMO -->
+[![ci](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=jupyter+lab+agent.ipynb" alt="Animated terminal line typing: jupyter lab agent.ipynb">
+Upload a CSV or XLSX and get a complete, shareable analysis report in one click: overview, data quality, distributions, relationships, an optional target-column mode with a baseline model, rule-based findings, and an optional LLM-written executive summary. Export as a self-contained HTML file (charts embedded) or Markdown.
 
-<img src="assets/story.svg" width="100%" alt="Comic strip: two robot agents are needed for chat plus code execution, an AutoGen proxy and OpenAI code-interpreter assistant are wired together, and the project is now legacy because the Assistants API was sunset on 26 August 2026.">
+## Screenshots
 
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
+<img src="docs/screenshots/report.png" width="49%" alt="One-click report: findings">
+<img src="docs/screenshots/quality.png" width="49%" alt="Data quality">
+<img src="docs/screenshots/relationships.png" width="49%" alt="Relationships">
 
-<img src="assets/banner.svg" alt="Data Analysis Agent 2: an AutoGen UserProxyAgent sends a task to a GPTAssistantAgent with the OpenAI code interpreter, which returns results and charts." width="900">
+## Quick start
 
-</div>
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+streamlit run streamlit_app.py
+python -m pytest -q
+```
 
-## 📰 News
+Python 3.13, CPU only. Model fitting is limited to one thread (`threadpoolctl`) because OpenMP oversubscription made scikit-learn extremely slow on small shared containers. Try the bundled `sample_data/synthetic_customers.csv` first.
 
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: README polish, logo and notebook fixes (PR #1).
-- **2024-09-14**: Repository created; notebook uploaded.
+## Use cases
 
-
-> **Status: legacy.** The notebook is built on the OpenAI Assistants API, which OpenAI sunset on 26 August 2026 (see the [Assistants docs](https://developers.openai.com/api/docs/assistants)), and on model `gpt-4-1106-preview`. It cannot run against the live API as written. Porting to the Responses API is the first roadmap item.
+- **First look at an unfamiliar table:** analysts, students and founders get a trustworthy overview (what is in it, what is wrong with it, what drives the outcome they care about) without writing code, and a report they can hand to someone else.
+- **Monthly extract and vendor file monitoring:** compare this month's file with last month's (PSI, KS, chi-square) and spot new columns, new categories and missing-rate changes.
+- **Data contracts:** infer quality rules from a good file, export them as a pandera schema or Great Expectations suite, and validate future files against them.
+- **Driver analysis:** pick a target column to see which features carry signal, with a quick baseline model next to a trivial one.
 
 ## Features
 
-- Uploads a CSV to OpenAI file storage and attaches it to a code-interpreter assistant
-- `GPTAssistantAgent` (AutoGen) wraps the assistant; a `UserProxyAgent` sends the task prompt
-- Example task prompt covers top products, order counts, average revenue per category, filtering and plots
-- Deletes the assistant at the end to clean up
+- **Drift / comparison mode**: upload a reference and a current file; per-column PSI (10 reference-quantile bins, or categories), Kolmogorov-Smirnov for numeric and chi-square for categorical columns, new/missing columns, new categories and missing-rate changes, summarised as findings. PSI < 0.1 stable, 0.1-0.25 moderate, >= 0.25 large (common rule of thumb); p < 0.01 with PSI >= 0.05 is flagged as moderate.
+- **Quality rules export**: rules inferred from the dataset (type, nullability, numeric range, allowed values for <= 20 categories, uniqueness for integer/text columns), downloadable as a pandera schema or a Great Expectations suite JSON, plus a checker that validates another file against them. Inferred rules describe one file; review before enforcing.
+- **Large files**: CSVs are read in 100k-row chunks and uniformly sampled to ~200k rows, with the true row count reported and a finding stating the report is on a sample.
+- **Editable model field**: pick a suggested model or type any ID; a 404 shows a clear "not available to your key" message. OpenAI defaults updated to `gpt-6.2-astra` / `gpt-6-luna` (inferred from OpenAI's model docs; verify with your key).
+- **Fully computed without an API key**: every number, chart and finding comes from pandas / SciPy / scikit-learn.
+- **Overview**: rows, columns, inferred types (numeric, boolean, datetime, categorical, text), memory, missing cells, duplicates. String columns that are really dates or numbers are detected and converted.
+- **Data quality**: missing values per column, duplicate rows, IQR outliers (beyond Q1 - 1.5 IQR / Q3 + 1.5 IQR), constant columns, high-cardinality columns, likely ID columns, likely date columns.
+- **Distributions**: histograms for numeric columns and top-value bars for categorical ones, plus summary tables.
+- **Relationships**: Pearson correlation matrix, and a ranked list of pairwise relationships across all column types using Spearman |rho| (numeric-numeric), bias-corrected Cramer's V (categorical-categorical) and the correlation ratio eta (categorical-numeric). ID, constant, text, date and high-cardinality columns are excluded.
+- **Target mode**: pick a target column to get mutual information per feature, permutation importance on a 25% holdout, and a quick HistGradientBoosting baseline scored by 5-fold cross-validation next to a trivial baseline (majority class / mean). Classification vs regression is chosen automatically.
+- **Findings**: bullets generated by fixed rules from the statistics (missingness, duplicates, outliers, skew, collinearity, imbalance, whether the baseline beats a trivial one).
+- **AI summary (optional)**: paste an Anthropic (default `claude-sonnet-5-5`, cheap `claude-haiku-5-5`) or OpenAI key in the sidebar (or set `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in `st.secrets`). The model receives only a compact statistics JSON (aggregates, column names, top-3 category labels with percentages, the findings text); never raw rows. The exact prompt input is shown in the app before and after the call. Without a key this tab explains how to enable it.
+- **Export**: self-contained HTML (PNG charts embedded as data URIs, no external requests) and Markdown (tables, no charts). The AI summary is included only if you generated it.
+- **Bundled sample**: `sample_data/synthetic_customers.csv`, 1,515 rows, **synthetic** (generated by `scripts/make_sample.py` with a fixed seed; no real customers). It contains injected missing values, 15 duplicate rows, outliers, an ID column, a date column and a constant column so every report section has something to show.
 
-## Architecture
+## How it works
 
-```mermaid
-flowchart LR
-  U[UserProxyAgent] -- task prompt --> G[GPTAssistantAgent]
-  G --> A[OpenAI assistant + code interpreter]
-  F[CSV in OpenAI file storage] --> A
-  A -- results / charts --> U
+```text
+upload -> autoreport.loading -> autoreport.profile.build_stats  -> stats (JSON-serializable dict)
+                                  |- target.analyze_target (optional)
+                                  |- findings.make_findings (rules)
+stats + df -> autoreport.charts (matplotlib PNGs) -> autoreport.export (HTML / Markdown)
+stats -> autoreport.llm.build_prompt -> provider API (optional) -> summary text
 ```
 
-## Tech stack
+`streamlit_app.py` is a thin UI over the `autoreport` package.
 
-Python 3.11, `pyautogen` 0.2.x, `openai`, `python-dotenv`, pandas, Jupyter.
+## Limitations
 
-## Quickstart
+- The baseline is a quick untuned model for orientation, not a production model; CV is not time-aware (do not trust it on time-series targets) and leakage columns are not detected automatically.
+- Relationship measures differ by column type and are not directly comparable; they detect association, not causation.
+- Drift tests compare column names exactly; date and text columns are skipped. PSI thresholds are rules of thumb, not guarantees.
+- Relationships and models use up to 20,000 sampled rows and 30 columns; files over 200,000 rows are sampled on load (CSV chunked; XLSX is read fully before sampling, so very large Excel files can exhaust memory).
+- Date detection requires numeric formats like `2024-01-31` or `31/01/2024`.
+- The LLM only restates the statistics; it can still misread them. Check numbers against the tables.
+- Excel: only the first sheet is read.
+
+## Legacy v1 notebook
+
+The original project is kept in [`notebooks/agent.ipynb`](notebooks/agent.ipynb): an AutoGen `UserProxyAgent` sends a task prompt to a `GPTAssistantAgent` backed by an OpenAI code-interpreter assistant, which analyses a CSV (Kaggle "Amazon Sale Report") uploaded to OpenAI file storage. It is legacy: it needs `pyautogen<0.3`, `openai<2` and an `OPENAI_API_KEY`, and the OpenAI Assistants API it uses was sunset on 26 August 2026, so it cannot run against the live API as written. It is not part of the app and not covered by tests, and its dependencies are not in `requirements.txt`. Auto Analyst Report replaces the "ask an agent to write code" approach with deterministic computation and uses an LLM only to narrate verified statistics.
+
+## Tests and CI
 
 ```bash
-git clone https://github.com/RijulBhardwaj/Data_Analysis_Agent_2.git
-cd Data_Analysis_Agent_2
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env     # add OPENAI_API_KEY, optionally DATA_PATH
-jupyter lab agent.ipynb
+python -m pytest -q
+ruff check .
 ```
 
-Dataset: the notebook expects Kaggle's "Amazon Sale Report" CSV (`Amazon_Sale_Report.csv`), which is not in the repo. The notebook cells were reordered and the hard-coded Windows path and a `llm_config` typo fixed, but the code has not been re-run against the API.
+28 tests cover loading, profiling, findings, drift, rules, export, the LLM prompt (mocked calls) and AppTest smoke tests; one test is skipped when `pandera` is not installed. The drift tests use synthetic normal and categorical shifts (shifted columns reach PSI >= 0.25, unshifted stay below 0.1); there is no real-world accuracy claim. CI (`.github/workflows/ci.yml`) runs the same on every push and pull request.
 
-## Results
+## Deploy
 
-The committed notebook has no saved outputs, so no results are claimed.
+Use the "Deploy to Streamlit" badge above: repository `RijulBhardwaj/data_analysis_agent_2`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Secrets are optional: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (or paste a key in the sidebar); the app works without any key.
 
-## Roadmap
+## Project structure
 
-- Port from the Assistants API to the Responses API (code interpreter tool) and a current model
-- Add a small sample CSV and saved outputs
-- Optional Streamlit front end
-
----
-
-## Design flow (original notes)
-
-### 1. **Setup and Initialization**
-
-1. **Environment Setup**:
-   - Install necessary libraries (`pi-autogen`, `python-dotenv`, etc.).
-   - Set up environment variables, including your OpenAI API key.
-
-2. **File Upload**:
-   - Upload the CSV file to OpenAI’s file storage to make it accessible for processing.
-
-### 2. **Assistant Creation**
-
-1. **Create Assistant**:
-   - Use OpenAI's API to create an assistant configured with the necessary instructions and model. This assistant is set up to handle Python code and interact with the data.
-
-2. **Integration with Autogen**:
-   - Define a `GPTAssistantAgent` in Autogen. This agent will use the previously created OpenAI assistant and handle communication and task execution.
-
-### 3. **Task Definition**
-
-1. **Define Task**:
-   - Create a structured prompt detailing the required analyses. This prompt is formulated to cover various data operations and analysis tasks.
-
-2. **Task Submission**:
-   - The prompt is sent to the `UserProxyAgent` to initiate communication with the GPT assistant. This agent acts as the user interface for interacting with the assistant.
-
-### 4. **Processing Flow**
-
-#### A. **Prompt Submission and Task Execution**
-
-1. **Prompt Transmission**:
-   - The `UserProxyAgent` sends the defined task prompt to the `GPTAssistantAgent`.
-
-2. **Task Parsing**:
-   - The `GPTAssistantAgent` parses the task prompt and translates it into actionable steps. This includes breaking down complex tasks into smaller, manageable pieces of code or instructions.
-
-#### B. **Code Interpretation**
-
-1. **Code Execution Environment**:
-   - The assistant operates in a code execution environment (a sandbox) designed to securely execute Python code. This environment is isolated to prevent unauthorized access or changes to the system.
-
-2. **Data Interaction**:
-   - The assistant uses the code interpreter to interact with the uploaded CSV file, perform calculations, and generate results. The environment supports common Python libraries and functions required for data analysis.
-
-3. **Execution and Results**:
-   - The assistant executes the code based on the parsed instructions. It performs operations such as sorting, filtering, aggregation, and plotting, then compiles the results.
-
-#### C. **Result Handling and Output**
-
-1. **Results Compilation**:
-   - Once the code is executed, the results are compiled and formatted. This includes summaries, visualizations, and other output data.
-
-2. **Response Delivery**:
-   - The results are sent back to the `UserProxyAgent`, which then presents them to the user. The final output might include text summaries, charts, or tables.
-
-### 5. **Clean-Up**
-
-1. **Resource Management**:
-   - After the tasks are completed, the assistant is deleted to free up resources. This ensures that temporary data and configurations are properly cleaned up.
-
-2. **Session Termination**:
-   - The interaction session ends, and any remaining temporary files or settings are removed.
-
-### Detailed Example
-
-Here’s a more specific example to illustrate the process:
-
-1. **Task Definition**:
-   - Task prompt: “Filter all rows where ‘Region’ is ‘Europe’ and calculate the average revenue per product.”
-
-2. **Prompt Handling**:
-   - The `GPTAssistantAgent` parses this request and determines the necessary code:
-     ```python
-     europe_sales = df[df['Region'] == 'Europe']
-     avg_revenue_per_product = europe_sales.groupby('Product')['Revenue'].mean()
-     ```
-
-3. **Execution in Sandbox**:
-   - The code is executed in the sandbox environment. The assistant reads from the CSV file, filters the data, performs the aggregation, and generates the average revenue per product.
-
-4. **Results**:
-   - The results are formatted and sent back. For example:
-     ```text
-     Average revenue per product in Europe:
-     Product A: $5000
-     Product B: $3000
-     ```
-
-5. **Output Delivery**:
-   - The results are returned to the `UserProxyAgent` and presented to the user.
-
-This design flow ensures that tasks are processed securely and efficiently, leveraging both Autogen’s framework and OpenAI’s powerful language models for data analysis and interpretation.
+```text
+streamlit_app.py   # thin UI over the autoreport package
+autoreport/        # loading, profile, target, findings, drift, rules, charts, export, llm
+sample_data/       # synthetic_customers.csv (synthetic; generated by scripts/make_sample.py)
+scripts/           # make_sample.py
+notebooks/         # legacy v1 agent notebook
+tests/             # core, v2 and app tests
+docs/              # DECISIONS.md and screenshots
+```
