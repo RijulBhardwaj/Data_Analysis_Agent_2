@@ -2,8 +2,8 @@
 
 **Live app:** [https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/](https://rijulbhardwaj-data-analysis-agent-2-streamlit-app-ccr-89-o53vye.streamlit.app/)
 
-[![ci](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml)
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![ci](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/data_analysis_agent_2/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/data_analysis_agent_2&branch=main&mainModule=streamlit_app.py)
 
 Upload a CSV or XLSX and get a complete, shareable analysis report in one click: overview, data quality, distributions, relationships, an optional target-column mode with a baseline model, rule-based findings, and an optional LLM-written executive summary. Export as a self-contained HTML file (charts embedded) or Markdown.
 
@@ -85,7 +85,7 @@ ruff check .
 
 ## Deploy
 
-Use the "Deploy to Streamlit" badge above: repository `RijulBhardwaj/data_analysis_agent_2`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Secrets are optional: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (or paste a key in the sidebar); the app works without any key.
+Use the "Deploy to Streamlit" badge above: repository `RijulBhardwaj/data_analysis_agent_2`, branch `main`, main file `streamlit_app.py`, Python 3.13. Secrets are optional: `ANTHROPIC_API_KEY` and/or `OPENAI_API_KEY` (or paste a key in the sidebar); the app works without any key.
 
 ## Project structure
 
