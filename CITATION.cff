@@ -1,0 +1,21 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Data Analysis Agent 2"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/Data_Analysis_Agent_2"
+url: "https://github.com/RijulBhardwaj/Data_Analysis_Agent_2"
+abstract: "Auto Analyst Report: upload a CSV or XLSX and get a one-click analysis report (data quality, distributions, baseline model, drift comparison), exported as HTML or Markdown. Streamlit app."
+keywords:
+  - "autogen"
+  - "code-interpreter"
+  - "data-analysis"
+  - "jupyter-notebook"
+  - "llm-agents"
+  - "openai"
+  - "python"
+  - "streamlit"
